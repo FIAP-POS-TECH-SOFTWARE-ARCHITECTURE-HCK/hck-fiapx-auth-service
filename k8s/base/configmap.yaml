@@ -1,0 +1,17 @@
+# Segredos e valores por ambiente (DATABASE_URL, JWT_PRIVATE_KEY, JWT_ISSUER, SNS_TOPICO_EVENTOS_ARN)
+# vêm do SSM no Secret hck-fiapx-auth-service-secrets, criado pelo CD.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hck-fiapx-auth-service-config
+  labels:
+    app: hck-fiapx-auth-service
+data:
+  PORT: "3001"
+  AWS_REGION: us-east-1
+  LOG_LEVEL: info
+  OUTBOX_INTERVALO_MS: "2000"
+  # argon2 usa 64 MiB por hash no threadpool do libuv: 2 threads cabem no limite de 256 Mi (4 encostam no teto)
+  # e, com 500m de CPU, mais threads não aumentam a vazão.
+  UV_THREADPOOL_SIZE: "2"
+  JWKS_URL: http://hck-fiapx-auth-service/api/auth/.well-known/jwks.json
