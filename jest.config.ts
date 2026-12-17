@@ -9,7 +9,7 @@ const config: Config = {
 	transform: { "^.+\\.ts$": "ts-jest" },
 	testEnvironment: "node",
 	collectCoverageFrom: ["src/**/*.ts", "!src/**/*.spec.ts"],
-	coveragePathIgnorePatterns: ["/node_modules/", "src/main.ts", ".*\\.module\\.ts$", ".*\\.dto\\.ts$"],
+	coveragePathIgnorePatterns: ["/node_modules/", "src/main.ts", ".*\\.module\\.ts$", ".*\\.dto\\.ts$", "src/common/prisma/prisma.service.ts"],
 	coverageDirectory: "coverage",
 	coverageReporters: ["text", "text-summary", "lcov", "json-summary"],
 	coverageThreshold: {

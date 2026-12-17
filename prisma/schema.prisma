@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id           String   @id @db.Uuid
+  nome         String
+  email        String   @unique
+  senhaHash    String
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Eventos a publicar no SNS, gravados na mesma transação da mudança de estado (padrão outbox).
+model OutboxEvento {
+  id          String    @id @default(uuid()) @db.Uuid
+  eventoId    String    @unique @db.Uuid
+  tipo        String
+  corpo       Json
+  criadoEm    DateTime  @default(now())
+  publicadoEm DateTime?
+
+  @@index([publicadoEm, criadoEm])
+  @@map("outbox_evento")
+}
