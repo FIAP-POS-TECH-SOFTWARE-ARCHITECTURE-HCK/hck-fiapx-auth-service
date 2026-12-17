@@ -1,0 +1,19 @@
+# O gateway chega no ingress-nginx; /api/auth vem para cá sem reescrever o caminho (prefixo global /api no Nest).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hck-fiapx-auth-service
+  labels:
+    app: hck-fiapx-auth-service
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api/auth
+            pathType: Prefix
+            backend:
+              service:
+                name: hck-fiapx-auth-service
+                port:
+                  name: http
