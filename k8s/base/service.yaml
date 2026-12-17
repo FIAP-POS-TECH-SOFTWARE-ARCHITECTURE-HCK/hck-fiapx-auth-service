@@ -1,0 +1,15 @@
+# Dentro do cluster: http://hck-fiapx-auth-service/api/auth/... (JWKS_URL do video-service).
+apiVersion: v1
+kind: Service
+metadata:
+  name: hck-fiapx-auth-service
+  labels:
+    app: hck-fiapx-auth-service
+spec:
+  type: ClusterIP
+  selector:
+    app: hck-fiapx-auth-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
