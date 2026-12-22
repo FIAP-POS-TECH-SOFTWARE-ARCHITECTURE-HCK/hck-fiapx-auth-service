@@ -1,0 +1,470 @@
+{
+	"openapi": "3.0.0",
+	"paths": {
+		"/api/auth/cadastro": {
+			"post": {
+				"operationId": "AuthController_cadastrar",
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CadastroDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/UsuarioCadastradoResposta"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "DADOS_INVALIDOS ou EMAIL_INVALIDO",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErroResposta"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "EMAIL_JA_CADASTRADO",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErroResposta"
+								}
+							}
+						}
+					}
+				},
+				"summary": "Cria a conta",
+				"tags": [
+					"auth"
+				]
+			}
+		},
+		"/api/auth/login": {
+			"post": {
+				"operationId": "AuthController_login",
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/LoginDto"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TokenAcessoResposta"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "CREDENCIAIS_INVALIDAS (mesma resposta para e-mail inexistente e senha errada)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErroResposta"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "MUITAS_TENTATIVAS",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErroResposta"
+								}
+							}
+						}
+					}
+				},
+				"summary": "Devolve o JWT (1 h); 5 tentativas por minuto por IP + e-mail",
+				"tags": [
+					"auth"
+				]
+			}
+		},
+		"/api/auth/me": {
+			"get": {
+				"operationId": "AuthController_me",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PerfilUsuarioResposta"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Token ausente, inválido ou expirado",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErroResposta"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "USUARIO_NAO_ENCONTRADO",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErroResposta"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"bearer": []
+					}
+				],
+				"summary": "Dados da conta do token",
+				"tags": [
+					"auth"
+				]
+			},
+			"delete": {
+				"operationId": "AuthController_excluir",
+				"parameters": [],
+				"responses": {
+					"204": {
+						"description": "Conta excluída"
+					},
+					"401": {
+						"description": "Token ausente, inválido ou expirado",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErroResposta"
+								}
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"bearer": []
+					}
+				],
+				"summary": "Exclui a conta; os vídeos, originais e zips são apagados em seguida (UsuarioExcluido)",
+				"tags": [
+					"auth"
+				]
+			}
+		},
+		"/api/auth/.well-known/jwks.json": {
+			"get": {
+				"operationId": "WellKnownController_jwks",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/JwksResposta"
+								}
+							}
+						}
+					}
+				},
+				"summary": "Chave pública de verificação do JWT (JWKS)",
+				"tags": [
+					"auth"
+				]
+			}
+		},
+		"/api/auth/.well-known/openid-configuration": {
+			"get": {
+				"operationId": "WellKnownController_openidConfiguration",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"description": "",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OpenidConfigurationResposta"
+								}
+							}
+						}
+					}
+				},
+				"summary": "Issuer e endereço do JWKS (usado pelo JWT authorizer do gateway)",
+				"tags": [
+					"auth"
+				]
+			}
+		}
+	},
+	"info": {
+		"title": "FIAP X — auth-service",
+		"description": "Cadastro, login e emissão do JWT RS256 usado nas rotas de /api/videos. O `accessToken` do login vai no cabeçalho `Authorization: Bearer <token>`; a chave pública fica em /api/auth/.well-known/jwks.json.",
+		"version": "1",
+		"contact": {}
+	},
+	"tags": [],
+	"servers": [],
+	"components": {
+		"securitySchemes": {
+			"bearer": {
+				"scheme": "bearer",
+				"bearerFormat": "JWT",
+				"type": "http",
+				"description": "accessToken de POST /api/auth/login"
+			}
+		},
+		"schemas": {
+			"CadastroDto": {
+				"type": "object",
+				"properties": {
+					"nome": {
+						"type": "string",
+						"minLength": 2,
+						"maxLength": 100,
+						"example": "Maria Silva"
+					},
+					"email": {
+						"type": "string",
+						"maxLength": 320,
+						"example": "maria@exemplo.com",
+						"description": "Gravado em minúsculas e sem espaços"
+					},
+					"senha": {
+						"type": "string",
+						"minLength": 8,
+						"maxLength": 72,
+						"example": "senha-forte-123"
+					}
+				},
+				"required": [
+					"nome",
+					"email",
+					"senha"
+				]
+			},
+			"UsuarioCadastradoResposta": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"nome": {
+						"type": "string",
+						"example": "Maria Silva"
+					},
+					"email": {
+						"type": "string",
+						"example": "maria@exemplo.com"
+					}
+				},
+				"required": [
+					"id",
+					"nome",
+					"email"
+				]
+			},
+			"ErroResposta": {
+				"type": "object",
+				"properties": {
+					"statusCode": {
+						"type": "number",
+						"example": 401
+					},
+					"codigo": {
+						"type": "string",
+						"example": "CREDENCIAIS_INVALIDAS"
+					},
+					"mensagem": {
+						"type": "string",
+						"example": "E-mail ou senha inválidos"
+					},
+					"correlacaoId": {
+						"type": "string",
+						"example": "5f0c9a52-3b1e-4c5d-9d7a-2f1e8b6c4a10"
+					}
+				},
+				"required": [
+					"statusCode",
+					"codigo",
+					"mensagem",
+					"correlacaoId"
+				]
+			},
+			"LoginDto": {
+				"type": "object",
+				"properties": {
+					"email": {
+						"type": "string",
+						"maxLength": 320,
+						"example": "maria@exemplo.com"
+					},
+					"senha": {
+						"type": "string",
+						"maxLength": 1024,
+						"example": "senha-forte-123"
+					}
+				},
+				"required": [
+					"email",
+					"senha"
+				]
+			},
+			"TokenAcessoResposta": {
+				"type": "object",
+				"properties": {
+					"accessToken": {
+						"type": "string",
+						"description": "JWT RS256"
+					},
+					"tokenType": {
+						"type": "string",
+						"enum": [
+							"Bearer"
+						]
+					},
+					"expiresIn": {
+						"type": "number",
+						"example": 3600,
+						"description": "Validade em segundos"
+					}
+				},
+				"required": [
+					"accessToken",
+					"tokenType",
+					"expiresIn"
+				]
+			},
+			"PerfilUsuarioResposta": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"nome": {
+						"type": "string",
+						"example": "Maria Silva"
+					},
+					"email": {
+						"type": "string",
+						"example": "maria@exemplo.com"
+					},
+					"criadoEm": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"nome",
+					"email",
+					"criadoEm"
+				]
+			},
+			"JwkResposta": {
+				"type": "object",
+				"properties": {
+					"kty": {
+						"type": "string",
+						"enum": [
+							"RSA"
+						]
+					},
+					"n": {
+						"type": "string",
+						"description": "Módulo da chave (base64url)"
+					},
+					"e": {
+						"type": "string",
+						"example": "AQAB"
+					},
+					"kid": {
+						"type": "string",
+						"description": "Os 16 primeiros caracteres do SHA-256 do JWK público"
+					},
+					"use": {
+						"type": "string",
+						"enum": [
+							"sig"
+						]
+					},
+					"alg": {
+						"type": "string",
+						"enum": [
+							"RS256"
+						]
+					}
+				},
+				"required": [
+					"kty",
+					"n",
+					"e",
+					"kid",
+					"use",
+					"alg"
+				]
+			},
+			"JwksResposta": {
+				"type": "object",
+				"properties": {
+					"keys": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/JwkResposta"
+						}
+					}
+				},
+				"required": [
+					"keys"
+				]
+			},
+			"OpenidConfigurationResposta": {
+				"type": "object",
+				"properties": {
+					"issuer": {
+						"type": "string",
+						"example": "https://<id>.execute-api.us-east-1.amazonaws.com/api/auth"
+					},
+					"jwks_uri": {
+						"type": "string",
+						"example": "https://<id>.execute-api.us-east-1.amazonaws.com/api/auth/.well-known/jwks.json"
+					}
+				},
+				"required": [
+					"issuer",
+					"jwks_uri"
+				]
+			}
+		}
+	}
+}
