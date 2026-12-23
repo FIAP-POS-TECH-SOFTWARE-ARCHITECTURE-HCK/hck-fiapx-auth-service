@@ -28,6 +28,9 @@ e o JSON versionado em [`docs/openapi.json`](docs/openapi.json). A collection da
 
 ## Como rodar localmente
 
+> Primeira vez no projeto? O [guia de execução](https://github.com/FIAP-POS-TECH-SOFTWARE-ARCHITECTURE-HCK/hck-fiapx-infra-db/blob/main/docs/guia-de-execucao.md) mostra o passo a passo do zero: clonar os repositórios, rodar
+> tudo localmente e subir numa conta do AWS Academy.
+
 **Só este serviço**, com as dependências do `docker-compose.dev.yml`:
 
 ```bash
