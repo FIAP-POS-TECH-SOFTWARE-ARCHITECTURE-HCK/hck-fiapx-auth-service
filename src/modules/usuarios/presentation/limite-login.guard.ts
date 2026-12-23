@@ -5,13 +5,15 @@ import { ErroDominio } from "../../../common/errors/erro-dominio";
 
 export const LIMITE_LOGIN = { name: "login", ttl: 60_000, limit: 5 };
 
+// Faixas privadas e de loopback (RFC 1918, RFC 4193): só nelas o X-Forwarded-For é aceito, porque é por onde o
+// ingress chega. Não são endereços de serviço fixos no código.
 const redeInterna = new BlockList();
-redeInterna.addSubnet("10.0.0.0", 8, "ipv4");
-redeInterna.addSubnet("172.16.0.0", 12, "ipv4");
-redeInterna.addSubnet("192.168.0.0", 16, "ipv4");
+redeInterna.addSubnet("10.0.0.0", 8, "ipv4"); // NOSONAR: faixa privada de propósito (ver acima)
+redeInterna.addSubnet("172.16.0.0", 12, "ipv4"); // NOSONAR: faixa privada de propósito (ver acima)
+redeInterna.addSubnet("192.168.0.0", 16, "ipv4"); // NOSONAR: faixa privada de propósito (ver acima)
 redeInterna.addSubnet("127.0.0.0", 8, "ipv4");
 redeInterna.addAddress("::1", "ipv6");
-redeInterna.addSubnet("fc00::", 7, "ipv6");
+redeInterna.addSubnet("fc00::", 7, "ipv6"); // NOSONAR: faixa privada de propósito (ver acima)
 
 type RequisicaoLogin = {
 	socket?: { remoteAddress?: string };
